@@ -510,7 +510,7 @@
 
 .np-stats-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 26px;
 }
@@ -696,7 +696,7 @@
 
 @media (max-width: 1120px) {
   .np-stats-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .np-account-grid {
     grid-template-columns: 1fr;
@@ -1278,6 +1278,11 @@
 .np-ops-kpis article span svg { color:#9c7921; }
 .np-ops-kpis article strong { color:var(--ink); font-size:clamp(21px,2.3vw,29px); letter-spacing:-.8px; overflow-wrap:anywhere; }
 .np-ops-kpis article small { color:var(--muted); font-size:11px; line-height:1.5; }
+.np-ops-kpis.np-business-summary { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:16px; }
+.np-ops-kpis.np-business-summary article { background:#ffffff; border:1px solid #eaeaea; border-radius:13px; box-shadow:0 8px 24px rgba(37,37,37,0.045); padding:20px; }
+.np-ops-kpis.np-business-summary article span { color:#8c6b2c; }
+.np-ops-kpis.np-business-summary article span svg { color:#c5a04b; }
+.np-ops-kpis.np-business-summary article strong { color:#252525; }
 .np-ops-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
 .np-ops-grid > .np-card,.np-ops > .np-card { min-width:0; }
 .np-ops-chart { height:190px; display:flex; align-items:stretch; justify-content:space-around; gap:9px; padding:18px 4px 0; border-bottom:1px solid var(--line); }
@@ -1310,8 +1315,9 @@
 .np-ops-list-row > div { min-width:0; flex:1; }
 .np-ops-list-row strong { display:block; color:var(--ink); font-size:12px; }
 .np-ops-list-row small { display:block; margin-top:4px; color:var(--muted); font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
-@media(max-width:1100px) { .np-ops-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:760px) { .np-ops-grid { grid-template-columns:1fr; } }
+@media(max-width:1100px) { .np-ops-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .np-ops-kpis.np-business-summary { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:760px) { .np-ops-grid { grid-template-columns:1fr; } .np-ops-kpis.np-business-summary { grid-template-columns:1fr; gap:12px; margin-bottom:14px; } }
+@media(max-width:640px) { .np-ops-kpis.np-business-summary article { padding:15px; } }
 @media(max-width:540px) { .np-ops-kpis { grid-template-columns:1fr; } .np-ops-form-grid { grid-template-columns:1fr; } .np-ops-wide { grid-column:auto; } .np-ops-list-row { flex-wrap:wrap; } .np-ops-legend button { margin-left:0; } }
 
 

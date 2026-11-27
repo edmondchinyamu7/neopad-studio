@@ -29,7 +29,22 @@ export default function AdminProjects({ initialCategory = '' } = {}) {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const response = await fetch('/api/admin/projects', { cache: 'no-store' });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Could not load projects.');
+        if (active) setItems(Array.isArray(data.items) ? data.items : []);
+      } catch (err) {
+        if (active) setError(err.message || 'Network error loading projects.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => items.filter((item) => {
     const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
