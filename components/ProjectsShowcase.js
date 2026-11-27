@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Search, X } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS_CATALOG } from '@/lib/projectsCatalog';
 
 function ProjectPreviewMedia({ project, priority = false, sizes }) {
@@ -43,10 +43,17 @@ export default function ProjectsShowcase() {
   const filteredProjects = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
     return PROJECTS_CATALOG.filter((project) => {
-      const matchesCategory = activeCategory === 'all' || project.category === activeCategory;
+      const matchesCategory = activeCategory === 'all' || project.categories.includes(activeCategory);
       const matchesQuery =
         !query ||
-        [project.title, project.summary, project.sector, project.categoryLabel, ...project.deliverables]
+        [
+          project.title,
+          project.summary,
+          project.sector,
+          project.categoryLabel,
+          project.domainLabel,
+          ...project.deliverables,
+        ]
           .join(' ')
           .toLowerCase()
           .includes(query);
@@ -82,17 +89,17 @@ export default function ProjectsShowcase() {
         <div className="flex flex-col gap-6 border-b border-[#eae4d5] pb-10 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[11px] font-bold tracking-[0.16em] text-[#8c6c18] uppercase">
-              Portfolio Archive
+              Published Works
             </p>
             <h2
               id="showcase-heading"
               className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-[#161513] sm:text-4xl md:text-5xl [text-wrap:balance]"
             >
-              Websites, apps &amp; interfaces built for <em className="text-[#a68020]">real-world use.</em>
+              Live websites &amp; apps built for <em className="text-[#a68020]">real-world use.</em>
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#686257]">
-            Filter by discipline or open any case study to inspect deliverables, design approach, and launch outcomes.
+            Explore our published platforms below, inspect project details, or open each live website directly in a new tab.
           </p>
         </div>
 
@@ -131,7 +138,7 @@ export default function ProjectsShowcase() {
                 type="search"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Search websites, apps, UX/UI…"
+                placeholder="Search Ulimi, VerseFinder, SCI4O…"
                 aria-label="Search projects"
                 className="ml-2.5 w-full bg-transparent text-xs text-[#161513] placeholder:text-[#8c8575] focus:outline-none"
               />
@@ -159,79 +166,72 @@ export default function ProjectsShowcase() {
           </div>
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProjects.map((project, index) => {
-              const isSpotlight = activeCategory === 'all' && !searchTerm.trim() && project.featured;
-              return (
-                <article
-                  key={project.id}
-                  className={`group flex flex-col overflow-hidden rounded-2xl border border-[#eae4d5] bg-white transition-all duration-200 hover:-translate-y-1 hover:border-[#c5a04b] hover:shadow-[0_18px_40px_-14px_rgba(17,16,13,0.14)] ${
-                    isSpotlight ? 'md:col-span-2 lg:col-span-2 lg:grid lg:grid-cols-[1.15fr_0.85fr]' : ''
-                  }`}
+            {filteredProjects.map((project, index) => (
+              <article
+                key={project.id}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#eae4d5] bg-white transition-all duration-200 hover:-translate-y-1 hover:border-[#c5a04b] hover:shadow-[0_18px_40px_-14px_rgba(17,16,13,0.14)]"
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  aria-label={`View details for ${project.title}`}
+                  className="relative block aspect-[4/3] w-full overflow-hidden bg-[#171512] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    aria-label={`Open case study for ${project.title}`}
-                    className={`relative block w-full overflow-hidden bg-[#171512] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29] ${
-                      isSpotlight ? 'aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[340px]' : 'aspect-[4/3]'
-                    }`}
-                  >
-                    <ProjectPreviewMedia
-                      project={project}
-                      priority={index === 0}
-                      sizes={
-                        isSpotlight
-                          ? '(max-width: 1024px) 100vw, 55vw'
-                          : '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
-                      }
-                    />
-                  </button>
+                  <ProjectPreviewMedia
+                    project={project}
+                    priority={index === 0}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  />
+                </button>
 
-                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#7b7364] tabular-nums">
-                        <span className="font-semibold text-[#8c6c18]">{project.categoryLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{project.sector}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{project.year}</span>
-                      </div>
-
-                      <h3 className="mt-3 text-xl leading-snug font-semibold tracking-tight text-[#161513] [text-wrap:balance]">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedProject(project)}
-                          className="text-left transition-colors hover:text-[#8c6c18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
-                        >
-                          {project.title}
-                        </button>
-                      </h3>
-
-                      <p className="mt-3 text-sm leading-relaxed text-[#686257]">{project.summary}</p>
+                <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-[#7b7364]">
+                      <span className="font-semibold text-[#8c6c18]">{project.categoryLabel}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{project.sector}</span>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#f0ebe0] pt-4">
-                      <span className="text-xs font-medium text-[#686257] tabular-nums">
-                        {project.departmentCode} · {project.timeline}
-                      </span>
+                    <h3 className="mt-3 text-xl leading-snug font-semibold tracking-tight text-[#161513] [text-wrap:balance]">
                       <button
                         type="button"
                         onClick={() => setSelectedProject(project)}
-                        className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-[#161513] transition-colors hover:text-[#8c6c18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
+                        className="text-left transition-colors hover:text-[#8c6c18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
                       >
-                        View case study
-                        <ArrowUpRight size={15} className="text-[#9c7921]" aria-hidden="true" />
+                        {project.title}
                       </button>
-                    </div>
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-relaxed text-[#686257]">{project.summary}</p>
                   </div>
-                </article>
-              );
-            })}
+
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0ebe0] pt-4">
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-[#8c6c18] transition-colors hover:text-[#161513] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
+                    >
+                      Visit live site
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-[#161513] transition-colors hover:text-[#8c6c18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
+                    >
+                      View details
+                      <ArrowUpRight size={15} className="text-[#9c7921]" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </div>
 
-      {/* Case Study Lightbox Modal */}
+      {/* Project Lightbox Modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
@@ -259,7 +259,7 @@ export default function ProjectsShowcase() {
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
-                aria-label="Close case study"
+                aria-label="Close project details"
                 className="absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#11100d]/85 text-white transition-colors hover:bg-[#11100d] hover:text-[#d4af37] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
               >
                 <X size={18} aria-hidden="true" />
@@ -273,16 +273,14 @@ export default function ProjectsShowcase() {
               </div>
 
               <div className="p-6 sm:p-8 md:p-10">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#7b7364] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#7b7364]">
                   <span className="font-semibold text-[#8c6c18]">{selectedProject.categoryLabel}</span>
                   <span aria-hidden="true">·</span>
                   <span>{selectedProject.departmentCode}</span>
                   <span aria-hidden="true">·</span>
                   <span>{selectedProject.sector}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{selectedProject.timeline}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{selectedProject.year}</span>
+                  <span>{selectedProject.domainLabel}</span>
                 </div>
 
                 <h3
@@ -292,41 +290,14 @@ export default function ProjectsShowcase() {
                   {selectedProject.title}
                 </h3>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#686257] sm:text-base">
-                  {selectedProject.summary}
+                  {selectedProject.overview}
                 </p>
-
-                <div className="mt-8 grid grid-cols-1 gap-6 border-t border-[#eae4d5] pt-7 md:grid-cols-3">
-                  <div>
-                    <h4 className="text-xs font-bold tracking-[0.12em] text-[#8c6c18] uppercase">
-                      Challenge
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4a453c]">
-                      {selectedProject.challenge}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold tracking-[0.12em] text-[#8c6c18] uppercase">
-                      Approach
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4a453c]">
-                      {selectedProject.approach}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold tracking-[0.12em] text-[#8c6c18] uppercase">
-                      Outcome
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-[#4a453c]">
-                      {selectedProject.outcome}
-                    </p>
-                  </div>
-                </div>
 
                 <div className="mt-7 border-t border-[#eae4d5] pt-6">
                   <h4 className="text-xs font-bold tracking-[0.12em] text-[#686257] uppercase">
-                    Key Deliverables
+                    Key Capabilities Delivered
                   </h4>
-                  <ul className="mt-3 grid grid-cols-1 gap-2 text-sm text-[#161513] sm:grid-cols-3">
+                  <ul className="mt-3 grid grid-cols-1 gap-3 text-sm text-[#161513] sm:grid-cols-3">
                     {selectedProject.deliverables.map((item) => (
                       <li key={item} className="border-t border-[#f3efe4] pt-2 sm:border-t-0 sm:pt-0">
                         {item}
@@ -344,13 +315,15 @@ export default function ProjectsShowcase() {
                   </Link>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(null)}
-                      className="inline-flex min-h-[42px] items-center justify-center rounded-md border border-[#dfd7c4] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[#4a453c] transition-colors hover:border-[#b58d29] hover:text-[#161513]"
+                    <a
+                      href={selectedProject.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-[#dfd7c4] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[#161513] transition-colors hover:border-[#b58d29]"
                     >
-                      Close
-                    </button>
+                      Visit live site
+                      <ExternalLink size={14} aria-hidden="true" />
+                    </a>
                     <Link
                       href={selectedProject.consultationHref}
                       className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-[#11100d] px-5 py-2 text-xs font-semibold whitespace-nowrap text-[#d4af37] transition-colors hover:bg-[#23201a]"
