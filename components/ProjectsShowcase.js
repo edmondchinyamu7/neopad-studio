@@ -30,7 +30,7 @@ function ProjectPreviewMedia({ project, priority = false, sizes }) {
       sizes={sizes}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+      className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
     />
   );
 }
@@ -175,7 +175,7 @@ export default function ProjectsShowcase() {
                   type="button"
                   onClick={() => setSelectedProject(project)}
                   aria-label={`View details for ${project.title}`}
-                  className="relative block aspect-[4/3] w-full overflow-hidden bg-[#171512] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
+                  className="relative block aspect-[5/4] w-full overflow-hidden border-b border-[#eae4d5] bg-[#f8f5ec] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58d29]"
                 >
                   <ProjectPreviewMedia
                     project={project}
@@ -265,7 +265,7 @@ export default function ProjectsShowcase() {
                 <X size={18} aria-hidden="true" />
               </button>
 
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#171512]">
+              <div className="relative aspect-[5/4] w-full overflow-hidden border-b border-[#eae4d5] bg-[#f8f5ec]">
                 <ProjectPreviewMedia
                   project={selectedProject}
                   sizes="(max-width: 900px) 100vw, 896px"
