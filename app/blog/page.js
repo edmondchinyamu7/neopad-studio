@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { createClient } from '@/lib/supabase/server';
-import './blog.css';
 
 export const metadata = {
   title: 'Journal | NEOPAD STUDIO',
