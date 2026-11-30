@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import BlogPostEditor from '@/components/BlogPostEditor';
 import { requireStudioAdmin } from '@/lib/supabase/admin';
 
 export const metadata = { title: 'Blog Management | NEOPAD STUDIO' };
@@ -15,14 +16,15 @@ export default async function AdminBlogPage() {
   }
 
   const supabase = auth.supabase;
-  const [posts, drafts, review, categories, authors] = await Promise.all([
+  const [posts, drafts, review, categories, authors, latestPosts] = await Promise.all([
     supabase.from('blog_posts').select('id', { count: 'exact', head: true }),
     supabase.from('blog_posts').select('id', { count: 'exact', head: true }).eq('status', 'draft'),
     supabase.from('blog_posts').select('id', { count: 'exact', head: true }).eq('status', 'in_review'),
     supabase.from('blog_categories').select('id', { count: 'exact', head: true }),
     supabase.from('blog_authors').select('id', { count: 'exact', head: true }),
+    supabase.from('blog_posts').select('id,title,slug,status,created_at').order('created_at', { ascending: false }).limit(10),
   ]);
-  const setupPending = [posts, drafts, review, categories, authors].some((result) => result.error);
+  const setupPending = [posts, drafts, review, categories, authors, latestPosts].some((result) => result.error);
 
   return (
     <div className="blog-shell">
@@ -38,6 +40,7 @@ export default async function AdminBlogPage() {
             <div className="blog-admin-actions">
               <Link className="blog-admin-link secondary" href="/admin">Main dashboard</Link>
               <Link className="blog-admin-link secondary" href="/blog">View public journal</Link>
+              <Link className="blog-admin-link" href="/admin/blog/new">Write an article +</Link>
             </div>
           </div>
           {setupPending ? (
@@ -57,6 +60,14 @@ export default async function AdminBlogPage() {
                 <div className="blog-admin-stat"><span>Authors</span><strong>{authors.count ?? 0}</strong></div>
                 <div className="blog-admin-stat"><span>Signed in as</span><strong style={{ fontSize: 15, overflowWrap: 'anywhere' }}>{auth.user.email}</strong></div>
               </div>
+              <section className="blog-article-list" aria-label="Recent articles">
+                {latestPosts.data?.length ? latestPosts.data.map((post) => (
+                  <div className="blog-article-row" key={post.id}>
+                    <div><h3>{post.title}</h3><p>/{post.slug} · {new Date(post.created_at).toLocaleDateString('en')}</p></div>
+                    <span className="blog-status">{post.status.replace('_', ' ')}</span>
+                  </div>
+                )) : <div className="blog-admin-note">No articles yet. Start by creating your first draft.</div>}
+              </section>
               <section className="blog-admin-note">
                 <strong>Publishing workspace — foundation stage</strong>
                 <p>The next implementation slice adds article creation, structured content editing, category and author management, and the review-to-publish workflow. Contributor invitations, moderated comments, scheduling, and analytics remain staged follow-up work.</p>
