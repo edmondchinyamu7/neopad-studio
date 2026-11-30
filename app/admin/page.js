@@ -242,7 +242,11 @@ export default async function AdminPage() {
     .slice(0, 8);
 
   return (
-    <AdminDashboard
+    <>
+      <div className="container" style={{ paddingTop: "18px" }}>
+        <Link href="/admin/blog" className="np-action-link">Open Blog Management →</Link>
+      </div>
+      <AdminDashboard
       adminEmail={auth.user.email}
       adminName={auth.profile?.full_name || ''}
       initialLoadError={
@@ -274,6 +278,7 @@ export default async function AdminPage() {
         items: rsvpsItems,
         total: rsvpsPageRes.count ?? 0,
       }}
-    />
+      />
+    </>
   );
 }
