@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { requireStudioAdmin } from '@/lib/supabase/admin';
-import '../../blog.css';
 
 export const metadata = { title: 'Blog Management | NEOPAD STUDIO' };
 export const dynamic = 'force-dynamic';
