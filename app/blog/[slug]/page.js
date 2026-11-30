@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { createClient } from '@/lib/supabase/server';
-import '../blog.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +70,7 @@ export default async function BlogArticlePage({ params }) {
         {post.excerpt ? <p className="blog-article-excerpt">{post.excerpt}</p> : null}
         {post.cover_image_url ? <img className="blog-article-cover" src={post.cover_image_url} alt="" /> : null}
         <ContentBlocks content={post.content} />
-        <div style={{ marginTop:: 48, paddingTop: 24, borderTop: '1px solid #e9e4d8' }}>
+        <div style={{ marginTop: 48, paddingTop: 24, borderTop: '1px solid #e9e4d8' }}>
           <Link href="/blog" className="blog-back">Explore more stories →</Link>
         </div>
       </main>
