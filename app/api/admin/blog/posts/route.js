@@ -91,3 +91,46 @@ export async function POST(request) {
 
   return NextResponse.json({ post }, { status: 201 });
 }
+
+export async function PATCH(request) {
+  const auth = await requireStudioAdmin();
+  if (auth.status !== 'authorized') {
+    return NextResponse.json({ error: 'Administrator access is required.' }, { status: 403 });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Please provide a valid publishing action.' }, { status: 400 });
+  }
+
+  const postId = typeof body.id === 'string' ? body.id : '';
+  const action = typeof body.action === 'string' ? body.action : '';
+  if (!postId || !['submit_for_review', 'publish', 'archive'].includes(action)) {
+    return NextResponse.json({ error: 'The requested article action is not valid.' }, { status: 400 });
+  }
+
+  const supabase = auth.supabase;
+  let update;
+  if (action === 'submit_for_review') {
+    update = { status: 'in_review' };
+  } else if (action === 'publish') {
+    update = { status: 'published', published_at: new Date().toISOString(), scheduled_at: null };
+  } else {
+    update = { status: 'archived' };
+  }
+
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .update(update)
+    .eq('id', postId)
+    .select('id,title,slug,status,published_at')
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: 'The article could not be updated. Check its current status and database setup.' }, { status: 400 });
+  }
+
+  return NextResponse.json({ post: data });
+}
