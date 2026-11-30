@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import BlogPostEditor from '@/components/BlogPostEditor';
 import { requireStudioAdmin } from '@/lib/supabase/admin';
+import BlogPostActions from '@/components/BlogPostActions';
 
 export const metadata = { title: 'Blog Management | NEOPAD STUDIO' };
 export const dynamic = 'force-dynamic';
@@ -64,7 +64,7 @@ export default async function AdminBlogPage() {
                 {latestPosts.data?.length ? latestPosts.data.map((post) => (
                   <div className="blog-article-row" key={post.id}>
                     <div><h3>{post.title}</h3><p>/{post.slug} · {new Date(post.created_at).toLocaleDateString('en')}</p></div>
-                    <span className="blog-status">{post.status.replace('_', ' ')}</span>
+                    <div><span className="blog-status">{post.status.replace('_', ' ')}</span><BlogPostActions postId={post.id} status={post.status} /></div>
                   </div>
                 )) : <div className="blog-admin-note">No articles yet. Start by creating your first draft.</div>}
               </section>
