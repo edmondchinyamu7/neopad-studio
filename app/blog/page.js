@@ -36,7 +36,7 @@ export default async function BlogIndexPage() {
 
   return (
     <div className="blog-shell">
-      <Navbar />
+      <Navbar activePage="blog" />
       <header className="blog-hero">
         <div className="blog-container">
           <p className="blog-kicker">NEOPAD STUDIO · JOURNAL</p>
