@@ -30,6 +30,7 @@ export default function Navbar({ onOpenContact, activePage = '', showContactButt
         <Link href="/services" className={activePage === 'services' ? 'nav-active' : ''} onClick={closeMenu}>Services</Link>
         <Link href="/projects" className={activePage === 'projects' ? 'nav-active' : ''} onClick={closeMenu}>Projects</Link>
         <Link href="/event" className={activePage === 'event' ? 'nav-active' : ''} onClick={closeMenu}>Event</Link>
+        <Link href="/blog" className={activePage === 'blog' ? 'nav-active' : ''} onClick={closeMenu}>Blog</Link>
         <Link href="/contact" className={activePage === 'contact' ? 'nav-active' : ''} onClick={closeMenu}>Contact</Link>
         <Link href="/auth/login" onClick={closeMenu}>Log in</Link>
         {showContactButton && <button type="button" onClick={() => { closeMenu(); handleOpenContact(); }} className="nav-drawer-btn" aria-label="Open quick contact menu"><span>Let’s Talk</span><span className="btn-arrow" aria-hidden="true">↗</span></button>}
