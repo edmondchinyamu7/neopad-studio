@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./home-contact-sidebar.css";
 import "./pelc-pages.css";
+import "./blog.css";
 import ContactDrawerProvider from "@/components/ContactDrawerProvider";
 
 const geistSans = Geist({
