@@ -28,6 +28,7 @@ export default function Navbar({ onOpenContact, activePage = '', showContactButt
         <Link href="/" className={activePage === 'home' ? 'nav-active' : ''} onClick={closeMenu}>Home</Link>
         <Link href="/about" className={activePage === 'about' ? 'nav-active' : ''} onClick={closeMenu}>About</Link>
         <Link href="/services" className={activePage === 'services' ? 'nav-active' : ''} onClick={closeMenu}>Services</Link>
+        <Link href="/ad" onClick={closeMenu}>Free Business Ads</Link>
         <Link href="/projects" className={activePage === 'projects' ? 'nav-active' : ''} onClick={closeMenu}>Projects</Link>
         <Link href="/event" className={activePage === 'event' ? 'nav-active' : ''} onClick={closeMenu}>Event</Link>
         <Link href="/blog" className={activePage === 'blog' ? 'nav-active' : ''} onClick={closeMenu}>Blog</Link>
