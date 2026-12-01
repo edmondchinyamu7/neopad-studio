@@ -3,6 +3,7 @@ import "./globals.css";
 import "./home-contact-sidebar.css";
 import "./pelc-pages.css";
 import "./blog.css";
+import "./free-advertising.css";
 import ContactDrawerProvider from "@/components/ContactDrawerProvider";
 
 const geistSans = Geist({
