@@ -1,348 +1,48 @@
 'use client';
-
 import { useState } from 'react';
-import Link from 'next/link';
 import Navbar from '@/components/Navbar';
-import ContactDrawer from '@/components/ContactDrawer';
 import Footer from '@/components/Footer';
 
-const capabilities = [
-  {
-    icon: '🎯',
-    title: 'Targeted Google Search & Display Ads',
-    desc: 'Capture high-intent prospects precisely when they are searching for your solutions with keyword optimization and smart bidding.',
-  },
-  {
-    icon: '📱',
-    title: 'Meta (Facebook & Instagram) Advertising',
-    desc: 'Visually compelling ad formats, lookalike audiences, and granular demographic targeting that bring your brand to relevant feeds.',
-  },
-  {
-    icon: '💼',
-    title: 'LinkedIn B2B Lead Generation',
-    desc: 'Target key decision-makers by job title, company size, and industry to generate high-value commercial pipelines.',
-  },
-  {
-    icon: '✍️',
-    title: 'Creative Ad Copywriting & Concepting',
-    desc: 'High-converting hooks, persuasive headlines, and benefit-driven copy that cut through the noise and drive clicks.',
-  },
-  {
-    icon: '📊',
-    title: 'Conversion Rate Optimization (CRO)',
-    desc: 'Landing page audits and post-click journey refinement so that ad traffic converts into registered leads and paying clients.',
-  },
-  {
-    icon: '📈',
-    title: 'A/B Testing & Transparent Analytics',
-    desc: 'Continuous split-testing of creative angles, audiences, and calls-to-action with clear reporting on cost per lead and ROAS.',
-  },
-];
+const initial = { contactName:'', businessName:'', email:'', phone:'', category:'Retail & shopping', location:'', onlinePresence:'', offering:'', audience:'', extra:'' };
+const benefits = [['01','Business spotlight','Introduce your business, what you offer, and the people behind it.'],['02','Product & service features','Showcase selected products, services, launches, and special offers.'],['03','Digital visibility','Get considered for suitable features across NEOPAD STUDIO’s own digital channels.']];
 
-const platforms = [
-  'Google Ads', 'Meta Ads Manager', 'LinkedIn Campaign Manager', 'TikTok Ads',
-  'YouTube Ads', 'Google Tag Manager', 'GA4 Analytics', 'Remarketing Pixels'
-];
-
-export default function AD() {
-  const [contactOpen, setContactOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', phone: '', campaignType: 'google-ads', budget: 'under-500', message: '' });
-  const [status, setStatus] = useState('idle');
-  const [submitted, setSubmitted] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-
-  const handleChange = (e) => {
-    const { id, value } = e.target;
-    setForm((prev) => ({ ...prev, [id]: value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (status === 'sending') return;
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setErrorMessage('Please fill in your name, email, and advertising goals.');
-      return;
-    }
-    setErrorMessage('');
-    setStatus('sending');
-
-    try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          department: 'ad',
-          projectType: `${form.campaignType} (${form.budget})`,
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          subject: `Ad Campaign: ${form.campaignType}`,
-          message: form.message,
-        }),
-      });
-
-      const payload = await res.json().catch(() => ({}));
-      if (res.ok) {
-        setStatus('success');
-        setSubmitted(true);
-      } else {
-        throw new Error(payload.error || 'Failed to send');
-      }
-    } catch (err) {
-      setStatus('error');
-      setErrorMessage(
-        err instanceof Error && err.message && err.message !== 'Failed to send'
-          ? err.message
-          : 'Could not send message automatically. Please reach out via WhatsApp or email directly below.',
-      );
-    }
-  };
-
-  const sendViaWhatsApp = () => {
-    if (!form.name.trim() || !form.message.trim()) {
-      setErrorMessage('Please enter your name and campaign goals before launching WhatsApp.');
-      return;
-    }
-    const text = `*New Ad Campaign Inquiry (AD)*%0A%0A*Name:* ${encodeURIComponent(form.name)}%0A*Email:* ${encodeURIComponent(form.email)}%0A${form.phone ? `*Phone:* ${encodeURIComponent(form.phone)}%0A` : ''}*Campaign Focus:* ${encodeURIComponent(form.campaignType)}%0A*Estimated Monthly Budget:* ${encodeURIComponent(form.budget)}%0A%0A*Goals:*%0A${encodeURIComponent(form.message)}`;
-    window.open(`https://wa.me/265892236030?text=${text}`, '_blank');
-    setSubmitted(true);
-  };
-
-  return (
-    <main>
-      <Navbar onOpenContact={() => setContactOpen(true)} activePage="services" />
-      <ContactDrawer isOpen={contactOpen} onClose={() => setContactOpen(false)} />
-
-      {/* Hero */}
-      <section className="dept-hero">
-        <div className="hero-grain" aria-hidden="true" />
-        <div className="page-width dept-hero-inner">
-          <div className="dept-badge-row">
-            <span className="dept-code">AD · Department 04</span>
-            <span className="dept-status-pill">Active &amp; Accepting Campaigns</span>
-          </div>
-          <h1>
-            Campaigns that <em>command attention.</em>
-          </h1>
-          <p className="dept-hero-desc">
-            Bring the right people to your business with considered, data-driven advertising that turns ad spend into measurable revenue.
-          </p>
-          <div className="dept-hero-actions">
-            <a className="button button-lime" href="#inquiry">
-              Plan an ad campaign <span aria-hidden="true">↓</span>
-            </a>
-            <Link className="button button-outline" href="/services">
-              All departments <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Intro strip */}
-      <section className="intro-strip">
-        <div className="page-width intro-inner">
-          <p>
-            We eliminate wasted ad spend through <span>rigorous targeting</span>, <span>persuasive copy</span>, and <span>daily optimization</span>.
-          </p>
-          <div className="intro-stamp" aria-hidden="true">
-            NEOPAD<br />AD<br />SCALE<span>✳</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Capabilities */}
-      <section className="section-pad">
-        <div className="page-width">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow"><span className="eyebrow-mark">01</span> What AD Manages</p>
-              <h2>High-ROI advertising <em>across all channels.</em></h2>
-            </div>
-            <div className="section-aside">
-              <p>We treat every marketing dollar as an investment, optimizing for conversions and cost per customer acquisition.</p>
-            </div>
-          </div>
-
-          <div className="capabilities-grid">
-            {capabilities.map((cap, i) => (
-              <div className="capability-card" key={i}>
-                <span className="cap-icon">{cap.icon}</span>
-                <h3>{cap.title}</h3>
-                <p>{cap.desc}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="tech-stack-box">
-            <h4>Ad Networks &amp; Attribution Platforms</h4>
-            <div className="tech-chips">
-              {platforms.map((plat) => (
-                <span className="tech-chip" key={plat}>{plat}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Inquiry Form Section */}
-      <section className="inquiry-section section-pad" id="inquiry">
-        <div className="page-width inquiry-layout">
-          <div>
-            <p className="eyebrow"><span className="eyebrow-mark">02</span> Start Your Campaign</p>
-            <h2>Discuss your <em>growth objectives.</em></h2>
-            <p className="inquiry-intro">
-              Share your business goals and current advertising challenges. We’ll design a strategy that reaches your ideal customers.
-            </p>
-
-            <div className="direct-channels">
-              <div className="channel-box">
-                <span className="channel-icon">✉</span>
-                <div>
-                  <strong>Email AD Team</strong>
-                  <a href="mailto:popeeadlegacycompany@gmail.com">popeeadlegacycompany@gmail.com</a>
-                </div>
-              </div>
-              <div className="channel-box">
-                <span className="channel-icon">☎</span>
-                <div>
-                  <strong>Direct Call</strong>
-                  <a href="tel:0892236030">0892236030</a>
-                </div>
-              </div>
-              <div className="channel-box">
-                <span className="channel-icon">◉</span>
-                <div>
-                  <strong>WhatsApp</strong>
-                  <a href="https://wa.me/265892236030" target="_blank" rel="noreferrer">+265 892 236 030</a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Form Card */}
-          <div className="inquiry-card">
-            {submitted ? (
-              <div className="success-state">
-                <span className="success-icon">✓</span>
-                <h3>Ad brief received!</h3>
-                <p>We received your campaign inquiry for the Advertisement Department. A paid media strategist will review your goals and prepare a budget and audience breakdown.</p>
-                <button
-                  type="button"
-                  className="button button-dark"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setForm({ name: '', email: '', phone: '', campaignType: 'google-ads', budget: 'under-500', message: '' });
-                  }}
-                >
-                  Send another inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <div className="inquiry-header">
-                  <h3>Advertising Campaign Inquiry</h3>
-                  <p>Department: Advertisement (AD)</p>
-                </div>
-
-                {errorMessage && (
-                  <div className="error-banner" role="alert">
-                    {errorMessage}
-                  </div>
-                )}
-
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label htmlFor="name">Full Name *</label>
-                    <input
-                      type="text"
-                      id="name"
-                      value={form.name}
-                      onChange={handleChange}
-                      placeholder="e.g. Grace Chirwa"
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="email">Email Address *</label>
-                    <input
-                      type="email"
-                      id="email"
-                      value={form.email}
-                      onChange={handleChange}
-                      placeholder="e.g. name@company.com"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label htmlFor="phone">Phone / WhatsApp</label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      value={form.phone}
-                      onChange={handleChange}
-                      placeholder="e.g. 0892236030"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="campaignType">Primary Platform</label>
-                    <select id="campaignType" value={form.campaignType} onChange={handleChange}>
-                      <option value="google-ads">Google Search &amp; Display Ads</option>
-                      <option value="meta-ads">Meta (Facebook &amp; Instagram) Ads</option>
-                      <option value="linkedin-ads">LinkedIn B2B Campaigns</option>
-                      <option value="multi-channel">Multi-Channel Omnipresence</option>
-                      <option value="retargeting">Retargeting &amp; Funnel Optimization</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="budget">Monthly Advertising Budget</label>
-                  <select id="budget" value={form.budget} onChange={handleChange}>
-                    <option value="under-500">Under $500 / ~MK 800,000</option>
-                    <option value="500-1500">$500 - $1,500 / ~MK 800,000 - MK 2.5M</option>
-                    <option value="1500-5000">$1,500 - $5,000 / ~MK 2.5M - MK 8M</option>
-                    <option value="above-5000">$5,000+ / Custom Enterprise</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="message">Campaign Goals &amp; Offering *</label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    value={form.message}
-                    onChange={handleChange}
-                    placeholder="Tell us what product or service you are advertising, your target geography, and your primary KPI..."
-                    required
-                  />
-                </div>
-
-                <div className="form-actions">
-                  <button
-                    type="submit"
-                    className="button button-dark"
-                    disabled={status === 'sending'}
-                  >
-                    {status === 'sending' ? 'Sending...' : 'Submit Inquiry →'}
-                  </button>
-                  <button
-                    type="button"
-                    className="button button-lime"
-                    onClick={sendViaWhatsApp}
-                  >
-                    Send via WhatsApp ↗
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <Footer />
-    </main>
-  );
+export default function FreeAdvertisingPage() {
+ const [form,setForm]=useState(initial),[status,setStatus]=useState('idle'),[error,setError]=useState(''),[submitted,setSubmitted]=useState(false);
+ const change=e=>setForm(v=>({...v,[e.target.name]:e.target.value}));
+ const message=()=>['FREE BUSINESS PROMOTION REQUEST','Business name: '+form.businessName,'Category: '+form.category,'Location: '+(form.location||'Not provided'),'Website/social: '+(form.onlinePresence||'Not provided'),'Products or services: '+form.offering,'Target customers: '+(form.audience||'Not specified'),'Additional details: '+(form.extra||'None'),'Applicant confirms the information is accurate and understands that requests are reviewed before publication.'].join('\n');
+ const submit=async e=>{e.preventDefault();if(status==='sending')return;if(!form.contactName.trim()||!form.businessName.trim()||!form.email.trim()||!form.offering.trim()){setError('Please complete your name, business name, email, and business description.');return;}setError('');setStatus('sending');try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({department:'ad',projectType:'Free business promotion',name:form.contactName.trim(),email:form.email.trim(),phone:form.phone.trim(),subject:'Free Business Promotion Request — '+form.businessName.trim(),message:message()})});const p=await r.json().catch(()=>({}));if(!r.ok)throw new Error(p.error||'Unable to submit. Please try WhatsApp or email.');setSubmitted(true);setStatus('success');}catch(err){setStatus('error');setError(err.message||'Something went wrong. Please try again.');}};
+ const whatsapp=()=>{if(!form.contactName.trim()||!form.businessName.trim()||!form.offering.trim()){setError('Please enter your name, business name, and a short business description first.');return;}const text=['Free business promotion request','Contact: '+form.contactName,'Business: '+form.businessName,'Email: '+(form.email||'Not provided'),'Phone: '+(form.phone||'Not provided'),'Category: '+form.category,'Location: '+(form.location||'Not provided'),'Website/social: '+(form.onlinePresence||'Not provided'),'Offering: '+form.offering,'Audience: '+(form.audience||'Not specified'),'More details: '+(form.extra||'None')].join('\n');window.open('https://wa.me/265892236030?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');};
+ return <main className="free-ads-page">
+  <Navbar activePage="services"/>
+  <section className="free-ads-hero"><div className="free-ads-orbit"/><div className="free-ads-wrap free-ads-hero-grid">
+   <div><div className="free-ads-kicker"><i/> A NEOPAD STUDIO COMMUNITY INITIATIVE</div><p className="free-ads-overline">MORE VISIBILITY. ZERO ADVERTISING FEES.</p><h1>Your business deserves to be <em>seen.</em></h1><p className="free-ads-lead">We believe good businesses deserve a chance to reach more people. Tell us about your business and we’ll consider it for free promotion through NEOPAD STUDIO.</p><div className="free-ads-actions"><a className="free-ads-button gold" href="#apply">Get promoted for free ↗</a><a className="free-ads-text-link" href="#how-it-works">How it works ↓</a></div><div className="free-ads-proof"><span>FREE</span><span>NO SUBSCRIPTION</span><span>OPEN TO ALL BUSINESSES</span></div></div>
+   <div className="free-ads-visual"><div className="visual-top"><span>NEOPAD / COMMUNITY</span><span>01 — 03</span></div><div className="visual-main"><b>✳</b><p>GOOD IDEAS<br/>DESERVE AN<br/><strong>AUDIENCE.</strong></p><hr/><small>YOUR BUSINESS. OUR PLATFORM. NO FEE.</small></div><div className="visual-foot"><span>CREATE. INNOVATE. TRANSFORM.</span><span>MW · DIGITAL</span></div></div>
+  </div></section>
+  <section className="free-ads-manifesto"><div className="free-ads-wrap manifesto-inner"><p>WE’RE MAKING ROOM FOR BUSINESSES TO GROW.</p><h2>Promotion should open doors, <em>not empty pockets.</em></h2><div className="free-stamp"><b>100%</b><span>FREE<br/>PROMOTION</span></div></div></section>
+  <section className="free-ads-section"><div className="free-ads-wrap"><div className="free-section-head"><div><p className="free-label">01 / WHAT YOU CAN GET</p><h2>A little spotlight.<br/><em>A bigger opportunity.</em></h2></div><p>We’ll work with you to present your business clearly and professionally. The exact format depends on the business and available promotional space.</p></div><div className="free-benefits">{benefits.map(x=><article key={x[0]}><span>{x[0]}</span><div><h3>{x[1]}</h3><p>{x[2]}</p></div><b>↗</b></article>)}</div><div className="free-note"><b>✳</b><p><strong>No advertising fee.</strong> NEOPAD STUDIO does not charge businesses to submit a request or to be considered. We do not promise a specific reach, number of customers, or publication date.</p></div></div></section>
+  <section className="free-ads-process" id="how-it-works"><div className="free-ads-wrap process-grid"><div><p className="free-label">02 / SIMPLE PROCESS</p><h2>From your story<br/>to the <em>spotlight.</em></h2><p className="process-intro">No complicated process. Share the basics and our team will take it from there.</p></div><div className="free-steps"><article><b>01</b><div><h3>Send your details</h3><p>Tell us who you are, what your business offers, and where customers can find you.</p></div></article><article><b>02</b><div><h3>We review your request</h3><p>Our team checks the information, suitability, and current capacity for promotion.</p></div></article><article><b>03</b><div><h3>We get in touch</h3><p>If selected, we’ll contact you to confirm the content and next steps before anything is published.</p></div></article></div></div></section>
+  <section className="free-ads-application" id="apply"><div className="free-ads-wrap application-grid"><div className="application-copy"><p className="free-label">03 / YOUR BUSINESS STARTS HERE</p><h2>Let’s put your business <em>on the map.</em></h2><p>Complete the short form. It costs nothing to apply, and you don’t need to buy any NEOPAD STUDIO service to be considered.</p><div className="contact-card"><span>Prefer to talk?</span><a href="https://wa.me/265892236030" target="_blank" rel="noreferrer">WhatsApp our team ↗</a><a href="mailto:popeeadlegacycompany@gmail.com">popeeadlegacycompany@gmail.com</a></div></div>
+   <div className="free-form-card">{submitted?<div className="free-success" role="status"><b>✓</b><p className="free-label">REQUEST RECEIVED</p><h3>Thank you for sharing your business.</h3><p>Your free promotion request has been sent to NEOPAD STUDIO. Our team will review it and contact you if we need more information or can take it forward.</p><button className="free-ads-button dark" type="button" onClick={()=>{setForm(initial);setSubmitted(false);setStatus('idle');}}>Submit another business</button></div>:<form onSubmit={submit}><div className="form-heading"><span>FREE PROMOTION REQUEST</span><h3>Tell us about your business</h3><small>All fields marked * are required.</small></div>{error&&<div className="free-error" role="alert">{error}</div>}<div className="free-fields">
+    <label>Your full name *<input name="contactName" value={form.contactName} onChange={change} autoComplete="name" required placeholder="Person we should contact"/></label>
+    <label>Business name *<input name="businessName" value={form.businessName} onChange={change} required placeholder="Your business or brand"/></label>
+    <label>Email address *<input type="email" name="email" value={form.email} onChange={change} autoComplete="email" required placeholder="you@example.com"/></label>
+    <label>Phone / WhatsApp<input type="tel" name="phone" value={form.phone} onChange={change} autoComplete="tel" placeholder="+265 ..."/></label>
+    <label>Business category<select name="category" value={form.category} onChange={change}><option>Retail &amp; shopping</option><option>Food &amp; hospitality</option><option>Fashion &amp; beauty</option><option>Professional services</option><option>Technology</option><option>Agriculture</option><option>Education</option><option>Health &amp; wellness</option><option>Creative business</option><option>Community organisation / NGO</option><option>Other</option></select></label>
+    <label>Business location<input name="location" value={form.location} onChange={change} placeholder="Town, city or area"/></label>
+    <label className="wide">Website or social media link<input type="url" name="onlinePresence" value={form.onlinePresence} onChange={change} placeholder="https://..."/></label>
+    <label className="wide">What products or services do you offer? *<textarea name="offering" value={form.offering} onChange={change} required rows={4} placeholder="Describe what your business does and what makes it useful..."/></label>
+    <label className="wide">Who are your ideal customers?<input name="audience" value={form.audience} onChange={change} placeholder="Families, students, local farmers..."/></label>
+    <label className="wide">Anything else we should know?<textarea name="extra" value={form.extra} onChange={change} rows={3} placeholder="Products to feature, current offers, preferred contact time..."/></label>
+   </div><p className="free-consent">By submitting, you confirm that the information is accurate and that you have permission to share any business details or images you later provide.</p><div className="free-form-actions"><button className="free-ads-button dark" type="submit" disabled={status==='sending'}>{status==='sending'?'Sending request…':'Submit free request ↗'}</button><button className="free-ads-button outline" type="button" onClick={whatsapp}>Use WhatsApp instead</button></div><p className="free-no-fee">There is no fee to apply. No purchase required.</p></form>}</div>
+  </div></section>
+  <section className="free-ads-faq"><div className="free-ads-wrap faq-grid"><div><p className="free-label">04 / GOOD TO KNOW</p><h2>Questions, <em>answered.</em></h2></div><div className="faq-list">
+   <details><summary>Is this really free? <b>＋</b></summary><p>Yes. NEOPAD STUDIO does not charge a fee to submit a request or for the promotional support offered through this initiative.</p></details>
+   <details><summary>Can any business apply? <b>＋</b></summary><p>Yes. Small businesses, startups, independent entrepreneurs, established businesses, and eligible community organisations are welcome to submit a request.</p></details>
+   <details><summary>Will every business be featured? <b>＋</b></summary><p>We review submissions for accuracy, suitability, and available capacity. Applying is free, but publication is not guaranteed.</p></details>
+   <details><summary>Do I need to buy another service? <b>＋</b></summary><p>No. You do not need to purchase website development, marketing, design, or any other NEOPAD STUDIO service to apply.</p></details>
+   <details><summary>Does free promotion include paid ads on other platforms? <b>＋</b></summary><p>No. This initiative covers promotional opportunities provided directly by NEOPAD STUDIO. Third-party advertising spend is not included.</p></details>
+  </div></div></section>
+  <section className="free-ads-final"><div className="free-ads-wrap"><p>NEOPAD STUDIO / FREE BUSINESS PROMOTION</p><h2>Let more people<br/><em>discover what you do.</em></h2><a className="free-ads-button gold" href="#apply">Promote my business — free ↗</a><span>CREATE. INNOVATE. TRANSFORM.</span></div></section>
+  <Footer/>
+ </main>;
 }
